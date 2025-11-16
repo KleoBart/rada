@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Козацька Рада</title>
+  <style>
+    body { margin: 0; background: #8B4513; color: #FFD700; font-family: 'Georgia', serif; text-align: center; padding: 20px; }
+    .container { max-width: 700px; margin: 0 auto; background: rgba(0,0,0,0.3); padding: 30px; border-radius: 15px; }
+    h1 { color: #FFD700; text-shadow: 2px 2px 4px #000; }
+    .proposal { margin: 20px; padding: 15px; background: rgba(255,215,0,0.2); border-radius: 10px; }
+    button { margin: 10px; padding: 12px 24px; background: #FFD700; color: #000; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+    button:hover { background: #FFC107; }
+    #result { margin: 20px; font-size: 1.5em; font-weight: bold; }
+    .voter { margin: 5px; padding: 8px; background: rgba(255,255,255,0.1); border-radius: 5px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>КОЗАЦЬКА РАДА</h1>
+    <div class="proposal" id="proposal"></div>
+    <button onclick="vote('за')">ЗА</button>
+    <button onclick="vote('проти')">ПРОТИ</button>
+    <button onclick="vote('утримався')">УТРИМАВСЯ</button>
+    <button onclick="newProposal()">Нова пропозиція</button>
+    <div id="result"></div>
+    <div id="voters"></div>
+  </div>
+
+  <script>
+    const proposals = [
+      "Похід на Січ проти ворога",
+      "Розподіл здобичі порівну",
+      "Обрання нового отамана",
+      "Мир із сусідами",
+      "Будівництво чайки"
+    ];
+
+    const cossacks = ["Іван Підкова", "Северин Наливайко", "Петро Сагайдачний", "Богдан Хмельницький", "Максим Залізняк", "Іван Сірко", "Дмитро Вишневецький"];
+
+    let currentProposal = "";
+    let votes = { за: 0, проти: 0, утримався: 0 };
+    let voted = new Set();
+
+    function newProposal() {
+      currentProposal = proposals[Math.floor(Math.random() * proposals.length)];
+      document.getElementById('proposal').textContent = `Пропозиція: ${currentProposal}`;
+      votes = { за: 0, проти: 0, утримався: 0 };
+      voted.clear();
+      document.getElementById('result').textContent = '';
+      document.getElementById('voters').innerHTML = '';
+    }
+
+    function vote(decision) {
+      if (voted.size >= cossacks.length) {
+        document.getElementById('result').textContent = "Рада завершена!";
+        return;
+      }
+      
+      let cossack;
+      do {
+        cossack = cossacks[Math.floor(Math.random() * cossacks.length)];
+      } while (voted.has(cossack));
+      
+      voted.add(cossack);
+      votes[decision]++;
+      
+      const voterDiv = document.createElement('div');
+      voterDiv.className = 'voter';
+      voterDiv.textContent = `${cossack}: ${decision.toUpperCase()}`;
+      document.getElementById('voters').appendChild(voterDiv);
+      
+      if (voted.size === cossacks.length) {
+        const total = Object.values(votes).reduce((a,b) => a+b, 0);
+        const result = votes.за > votes.проти ? "ПРИЙНЯТО!" : "ВІДХИЛЕНО!";
+        document.getElementById('result').textContent = `${result} (${votes.за} за, ${votes.проти} проти)`;
+      }
+    }
+
+    newProposal();
+  </script>
+</body>
+</html>
